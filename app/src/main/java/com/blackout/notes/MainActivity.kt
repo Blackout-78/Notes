@@ -81,10 +81,36 @@ class MainActivity : Activity() {
             }
 
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean = true
+
+            override fun onPageFinished(view: WebView, url: String?) {
+                pageReady = true
+                pendingNewNote?.let { js(it); pendingNewNote = null }
+            }
         }
         web.addJavascriptInterface(Bridge(), "Android")
         setContentView(web)
         web.loadUrl("https://$host/index.html")
+        if (savedInstanceState == null) handleNewNote(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNewNote(intent)
+    }
+
+    // ---- a new note handed over by the Communications app after a call ----
+
+    private var pageReady = false
+    private var pendingNewNote: String? = null
+
+    private fun handleNewNote(i: Intent?) {
+        if (i?.action != "com.blackout.notes.action.NEW_NOTE") return
+        val text = (i.getStringExtra(Intent.EXTRA_TEXT) ?: "").take(20000)
+        if (text.isBlank()) return
+        val title = (i.getStringExtra(Intent.EXTRA_SUBJECT) ?: "").take(200)
+        val call = "window.importShared && window.importShared(${JSONObject.quote(title)}, ${JSONObject.quote(text)})"
+        if (pageReady) js(call) else pendingNewNote = call
     }
 
     // ---- local content server (assets and pictures only; everything else is blocked) ----

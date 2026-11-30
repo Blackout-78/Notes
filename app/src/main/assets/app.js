@@ -830,6 +830,17 @@
     else if (e.key === 'Escape' && !(document.activeElement && document.activeElement.id === 'q' && S.q)) { if (window.onBack()) e.preventDefault(); }
   });
 
+  window.importShared = function (title, text) {
+    ready.then(function () {
+      if (S.view === 'editor') closeEditor();
+      var html = String(text || '').split('\n').map(function (l) { return l ? '<p>' + esc(l) + '</p>' : '<p><br></p>'; }).join('');
+      var n = { id: newId(), title: String(title || '').slice(0, 200), html: html, folder: '', tags: [], pinned: false, created: Date.now(), edited: Date.now(), deletedAt: 0 };
+      S.notes.push(n); persist(n);
+      S.filter = { k: 'all', v: '' }; S.q = ''; S.chip = 'all';
+      openEditor(n, false);
+    });
+  };
+
   var ready = (A && A.__ready) ? A.__ready() : Promise.resolve();
   ready.then(function () { load(); render(); });
 })();
