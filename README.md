@@ -1,5 +1,7 @@
 # Notes
 
+![Notes mockup](https://raw.githubusercontent.com/Blackout-78/Notes/main/docs/mockups/android.png)
+
 A private, fully offline note app for Android.
 
 - Rich text: headings, bold, italic, underline, text color, highlight

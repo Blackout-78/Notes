@@ -7,3 +7,6 @@ Added:
 
 Fixed:
 - Nothing changed for Android besides the shared layout update.
+
+Mockup:
+![Notes mockup](https://raw.githubusercontent.com/Blackout-78/Notes/main/docs/mockups/android.png)
